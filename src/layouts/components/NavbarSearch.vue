@@ -1,18 +1,24 @@
 <script lang="ts" setup>
 import { Icon } from '@iconify/vue';
-import { onMounted, ref, nextTick } from 'vue';
+import { computed, ref, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { useBlockchain } from '@/stores';
+import { epixAddressKind } from '@/libs/xiteSearch';
 const vueRouters = useRouter();
-const blockStore = useBlockchain();
 let searchModalShow = ref(false);
 let searchQuery = ref('');
 let errorMessage = ref('');
 let isSearching = ref(false);
 const searchInput = ref<HTMLInputElement>();
 
-onMounted(() => {});
+const addressKind = computed(() => epixAddressKind(searchQuery.value.trim()));
+const xiteUrl = computed(() => {
+  if (addressKind.value === 'legacy' || addressKind.value === 'hybrid') {
+    return 'epix://' + searchQuery.value.trim() + '/';
+  }
+  return '';
+});
+const openXite = ref<HTMLAnchorElement>();
 
 function closeSearchModal() {
   searchModalShow.value = false;
@@ -36,13 +42,21 @@ function preventClick(event: any) {
 function handleKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') {
     closeSearchModal();
-  } else if (event.key === 'Enter') {
+  } else if (event.key === 'Enter' && event.target === searchInput.value) {
     confirm();
   }
 }
 
 function confirm() {
   errorMessage.value = '';
+  if (addressKind.value === 'hybrid') {
+    openXite.value?.focus();
+    return;
+  }
+  if (addressKind.value === 'invalid') {
+    errorMessage.value = 'Check the full epix1 address and its checksum.';
+    return;
+  }
   isSearching.value = true;
   const key = searchQuery.value.trim();
 
@@ -139,7 +153,7 @@ function confirm() {
                 class="search-input w-full px-4 py-3 text-base"
                 v-model="searchQuery"
                 placeholder="e.g., 12345, ABC123..., epix1abc..."
-                @keydown="handleKeydown"
+                @input="errorMessage = ''"
                 :disabled="isSearching"
               />
               <div class="absolute right-3 top-1/2 transform -translate-y-1/2">
@@ -154,6 +168,16 @@ function confirm() {
                   class="text-lg text-gray-400"
                 />
               </div>
+            </div>
+
+            <div v-if="xiteUrl" class="mt-3 text-sm" role="status">
+              <template v-if="addressKind === 'hybrid'">
+                This is a hybrid Xite address. Open it in EpixNet to view the Xite.
+              </template>
+              <template v-else>
+                Search the account or
+                <a class="font-medium underline" :href="xiteUrl">open this address in EpixNet</a>.
+              </template>
             </div>
 
             <!-- Enhanced error message -->
@@ -181,7 +205,14 @@ function confirm() {
 
           <!-- Enhanced footer with better button styling -->
           <div class="p-6 pt-0 flex gap-3">
+            <a
+              v-if="addressKind === 'hybrid'"
+              ref="openXite"
+              :href="xiteUrl"
+              class="search-button flex-1 px-4 py-3 font-medium text-center"
+            >Open in EpixNet</a>
             <button
+              v-else
               class="search-button flex-1 px-6 py-3 font-medium"
               @click="confirm"
               :disabled="isSearching || !searchQuery.trim()"
