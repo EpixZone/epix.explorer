@@ -3145,6 +3145,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@scure/base@npm:1.2.6":
+  version: 1.2.6
+  resolution: "@scure/base@npm:1.2.6"
+  checksum: 10/c1a7bd5e0b0c8f94c36fbc220f4a67cc832b00e2d2065c7d8a404ed81ab1c94c5443def6d361a70fc382db3496e9487fb9941728f0584782b274c18a4bed4187
+  languageName: node
+  linkType: hard
+
 "@sentry-internal/tracing@npm:7.59.3":
   version: 7.59.3
   resolution: "@sentry-internal/tracing@npm:7.59.3"
@@ -5600,6 +5607,7 @@ __metadata:
     "@osmonauts/lcd": "npm:^0.8.0"
     "@osmonauts/telescope": "npm:^0.88.2"
     "@personaxyz/ad-sdk": "npm:0.0.25"
+    "@scure/base": "npm:1.2.6"
     "@types/marked": "npm:^4.0.8"
     "@types/node": "npm:^18.11.12"
     "@types/numeral": "npm:^2.0.2"
